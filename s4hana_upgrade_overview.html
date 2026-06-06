@@ -1,0 +1,708 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>S/4HANA Upgrade – Titan Cement</title>
+  <style>
+    :root {
+      --sap-blue:   #0070f2;
+      --sap-dark:   #003366;
+      --sap-accent: #f0a500;
+      --infosys:    #007cc2;
+      --bg:         #f4f6f9;
+      --card:       #ffffff;
+      --border:     #dde3ec;
+      --text:       #1a1a2e;
+      --muted:      #5a6a7e;
+      --green:      #1a7f4b;
+      --red:        #c0392b;
+      --amber:      #d68910;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: "Segoe UI", Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding: 24px;
+    }
+
+    /* ── Page header ── */
+    .page-header {
+      background: linear-gradient(135deg, var(--sap-dark) 0%, var(--infosys) 100%);
+      color: #fff;
+      border-radius: 12px;
+      padding: 28px 36px;
+      margin-bottom: 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 16px;
+    }
+    .page-header h1 { font-size: 1.7rem; font-weight: 700; letter-spacing: .5px; }
+    .page-header p  { font-size: .92rem; opacity: .85; margin-top: 4px; }
+    .badge {
+      background: rgba(255,255,255,.18);
+      border: 1px solid rgba(255,255,255,.35);
+      border-radius: 8px;
+      padding: 8px 18px;
+      text-align: center;
+    }
+    .badge .label { font-size: .72rem; opacity: .8; text-transform: uppercase; letter-spacing: 1px; }
+    .badge .value { font-size: 1.05rem; font-weight: 700; margin-top: 2px; }
+
+    /* ── Section titles ── */
+    .section-title {
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--sap-dark);
+      border-left: 4px solid var(--sap-blue);
+      padding-left: 10px;
+      margin: 28px 0 14px;
+    }
+
+    /* ── System info grid ── */
+    .info-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 14px;
+      margin-bottom: 8px;
+    }
+    .info-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 18px;
+    }
+    .info-card .lbl { font-size: .73rem; text-transform: uppercase; letter-spacing: .8px; color: var(--muted); }
+    .info-card .val { font-size: .95rem; font-weight: 600; margin-top: 4px; color: var(--text); word-break: break-all; }
+    .info-card .val a { color: var(--sap-blue); text-decoration: none; font-size: .82rem; }
+
+    /* ── Upgrade path banner ── */
+    .upgrade-path {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 22px 32px;
+      margin-bottom: 8px;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .up-box {
+      text-align: center;
+      background: var(--bg);
+      border-radius: 10px;
+      padding: 14px 24px;
+      min-width: 160px;
+    }
+    .up-box.from { border: 2px solid var(--amber); }
+    .up-box.to   { border: 2px solid var(--green); }
+    .up-box .ver { font-size: 1.25rem; font-weight: 800; }
+    .up-box.from .ver { color: var(--amber); }
+    .up-box.to   .ver { color: var(--green); }
+    .up-box .sub { font-size: .78rem; color: var(--muted); margin-top: 3px; }
+    .arrow {
+      font-size: 2rem;
+      color: var(--sap-blue);
+      padding: 0 8px;
+      line-height: 1;
+    }
+
+    /* ── Two-col layout ── */
+    .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    @media(max-width: 700px) { .two-col { grid-template-columns: 1fr; } }
+
+    /* ── Strategy cards ── */
+    .strategy-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 14px; }
+    .strat-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 18px;
+    }
+    .strat-card .icon { font-size: 1.6rem; margin-bottom: 8px; }
+    .strat-card h3 { font-size: .9rem; font-weight: 700; color: var(--sap-dark); }
+    .strat-card p  { font-size: .82rem; color: var(--muted); margin-top: 6px; line-height: 1.5; }
+
+    /* ── Upgrade type cards ── */
+    .type-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    .type-card {
+      border-radius: 10px;
+      padding: 18px 22px;
+    }
+    .type-card.tech { background: #e8f0fe; border: 1px solid #aac4f6; }
+    .type-card.func { background: #e6f4ea; border: 1px solid #93c9a0; }
+    .type-card h3 { font-size: .95rem; font-weight: 700; margin-bottom: 10px; }
+    .type-card.tech h3 { color: var(--sap-dark); }
+    .type-card.func h3 { color: var(--green); }
+    .type-card ul { padding-left: 16px; }
+    .type-card li { font-size: .82rem; color: var(--text); margin-bottom: 5px; line-height: 1.45; }
+
+    /* ── Requirements table ── */
+    .req-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+    }
+    .req-card .req-header {
+      background: var(--sap-dark);
+      color: #fff;
+      padding: 10px 18px;
+      font-size: .88rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .req-card table { width: 100%; border-collapse: collapse; }
+    .req-card td {
+      padding: 9px 16px;
+      font-size: .83rem;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+    .req-card tr:last-child td { border-bottom: none; }
+    .req-card td:first-child {
+      font-weight: 600;
+      color: var(--sap-dark);
+      width: 40%;
+      background: #f8fafc;
+    }
+    .tag {
+      display: inline-block;
+      font-size: .7rem;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 4px;
+      margin-right: 4px;
+      margin-bottom: 2px;
+    }
+    .tag.critical { background: #fdecea; color: var(--red); border: 1px solid #f5b7b1; }
+    .tag.note     { background: #eaf4fb; color: var(--sap-blue); border: 1px solid #aed6f1; }
+    .tag.ok       { background: #e9f7ef; color: var(--green); border: 1px solid #a9dfbf; }
+    .tag.warn     { background: #fef9e7; color: var(--amber); border: 1px solid #f9e79f; }
+
+    /* ── SAP Notes table ── */
+    .notes-table { width: 100%; border-collapse: collapse; background: var(--card); border-radius: 10px; overflow: hidden; border: 1px solid var(--border); }
+    .notes-table th { background: var(--sap-dark); color: #fff; padding: 9px 14px; font-size: .82rem; text-align: left; }
+    .notes-table td { padding: 8px 14px; font-size: .81rem; border-bottom: 1px solid var(--border); vertical-align: top; }
+    .notes-table tr:last-child td { border-bottom: none; }
+    .notes-table tr:nth-child(even) td { background: #f8fafc; }
+    .note-num { font-weight: 700; color: var(--sap-blue); white-space: nowrap; }
+
+    /* ── Timeline bar ── */
+    .timeline {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 20px 24px;
+    }
+    .tl-row { display: flex; align-items: flex-start; gap: 14px; margin-bottom: 18px; }
+    .tl-row:last-child { margin-bottom: 0; }
+    .tl-dot {
+      width: 32px; height: 32px; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: .8rem; font-weight: 700; color: #fff;
+      flex-shrink: 0; margin-top: 2px;
+    }
+    .tl-dot.blue  { background: var(--sap-blue); }
+    .tl-dot.green { background: var(--green); }
+    .tl-dot.amber { background: var(--amber); }
+    .tl-dot.dark  { background: var(--sap-dark); }
+    .tl-text h4   { font-size: .88rem; font-weight: 700; color: var(--sap-dark); }
+    .tl-text p    { font-size: .80rem; color: var(--muted); margin-top: 3px; line-height: 1.45; }
+
+    /* ── Sizing table ── */
+    .size-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 14px; }
+    .size-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .size-card .sc-icon { font-size: 1.4rem; }
+    .size-card .sc-label { font-size: .72rem; text-transform: uppercase; letter-spacing: .8px; color: var(--muted); margin-top: 4px; }
+    .size-card .sc-value { font-size: 1.1rem; font-weight: 800; color: var(--sap-dark); }
+    .size-card .sc-note  { font-size: .76rem; color: var(--muted); line-height: 1.4; }
+
+    footer {
+      margin-top: 32px;
+      text-align: center;
+      font-size: .75rem;
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+
+<!-- ════════════════════════════════════════════
+     PAGE HEADER
+════════════════════════════════════════════ -->
+<div class="page-header">
+  <div>
+    <h1>SAP S/4HANA Upgrade Overview</h1>
+    <p>Release &amp; Maintenance Strategy · Technical Requirements · Sizing</p>
+  </div>
+  <div style="display:flex;gap:12px;flex-wrap:wrap;">
+    <div class="badge">
+      <div class="label">Customer</div>
+      <div class="value">Titan Cement S.A.</div>
+    </div>
+    <div class="badge">
+      <div class="label">System</div>
+      <div class="value">XH3 (100)</div>
+    </div>
+    <div class="badge">
+      <div class="label">Analysis Date</div>
+      <div class="value">18 Mar 2026</div>
+    </div>
+  </div>
+</div>
+
+
+<!-- ════════════════════════════════════════════
+     1 · SYSTEM SNAPSHOT
+════════════════════════════════════════════ -->
+<div class="section-title">1 · System Snapshot</div>
+
+<div class="info-grid">
+  <div class="info-card">
+    <div class="lbl">Customer</div>
+    <div class="val">Titan Cement Company S.A. (31157)</div>
+  </div>
+  <div class="info-card">
+    <div class="lbl">Installed Version</div>
+    <div class="val" style="color:var(--amber);">SAP S/4HANA 2021</div>
+  </div>
+  <div class="info-card">
+    <div class="lbl">Target Version</div>
+    <div class="val" style="color:var(--green);">SAP S/4HANA 2025 FPS01 (02/2026)</div>
+  </div>
+  <div class="info-card">
+    <div class="lbl">Database</div>
+    <div class="val">SAP HANA (HDB) · Unicode</div>
+  </div>
+  <div class="info-card">
+    <div class="lbl">Operating System</div>
+    <div class="val">SLES 15 SP6 · Kernel 6.4.0-150600.23.87</div>
+  </div>
+  <div class="info-card">
+    <div class="lbl">SAP Kernel Release</div>
+    <div class="val">793</div>
+  </div>
+  <div class="info-card">
+    <div class="lbl">Readiness Check URL</div>
+    <div class="val"><a href="https://me.sap.com/readinesscheck/Analysis('6068089')" target="_blank">me.sap.com → Analysis 6068089 ↗</a></div>
+  </div>
+</div>
+
+
+<!-- ════════════════════════════════════════════
+     2 · UPGRADE PATH
+════════════════════════════════════════════ -->
+<div class="section-title">2 · Upgrade Path</div>
+
+<div class="upgrade-path">
+  <div class="up-box from">
+    <div class="ver">2021</div>
+    <div class="sub">Current · SAP S/4HANA</div>
+    <div class="sub" style="margin-top:6px;">Mainstream Maintenance<br>until 2027</div>
+  </div>
+  <div class="arrow">➜</div>
+  <div class="up-box to">
+    <div class="ver">2025 FPS01</div>
+    <div class="sub">Target · SAP S/4HANA</div>
+    <div class="sub" style="margin-top:6px;">Release Feb 2026<br>Mainstream Maint. until 2032+</div>
+  </div>
+</div>
+
+<p style="font-size:.78rem;color:var(--muted);margin-top:6px;padding-left:4px;">
+  ★ SAP recommends upgrading at <strong>n-3</strong> and landing on <strong>FPS01 or later</strong> (not initial shipment). Upgrading from 2021 → 2025 FPS01 is a supported direct path.
+</p>
+
+
+<!-- ════════════════════════════════════════════
+     3 · RELEASE & MAINTENANCE STRATEGY
+════════════════════════════════════════════ -->
+<div class="section-title">3 · Release &amp; Maintenance Strategy</div>
+
+<div class="two-col">
+  <div>
+    <div style="background:var(--card);border:1px solid var(--border);border-radius:10px;padding:18px;">
+      <div style="font-weight:700;color:var(--sap-dark);font-size:.9rem;margin-bottom:12px;">
+        🗓 Starting S/4HANA 2023 — New Cadence
+      </div>
+      <ul style="padding-left:18px;font-size:.83rem;color:var(--text);line-height:1.7;">
+        <li>1 major release every <strong>2 years</strong> (was annual)</li>
+        <li><strong>3 Feature Package Stacks (FPS)</strong> per release cycle (was 2)</li>
+        <li>Mainstream maintenance extended to <strong>7 years</strong> (was 5)</li>
+        <li>Customer Specific Maintenance (CSM) available beyond MM</li>
+      </ul>
+    </div>
+  </div>
+  <div>
+    <div style="background:#e8f0fe;border:1px solid #aac4f6;border-radius:10px;padding:18px;">
+      <div style="font-weight:700;color:var(--sap-dark);font-size:.9rem;margin-bottom:12px;">
+        ✅ SAP Upgrade Recommendations
+      </div>
+      <ul style="padding-left:18px;font-size:.83rem;color:var(--text);line-height:1.7;">
+        <li>Upgrade every <strong>2–3 years</strong> (at n-3 latest)</li>
+        <li>Always upgrade to the <strong>most recent release</strong></li>
+        <li>Target <strong>FPS01</strong> or later — never initial shipment</li>
+        <li>Plan for Technical Upgrade first, Functional second</li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+
+<!-- ════════════════════════════════════════════
+     4 · UPGRADE TYPES
+════════════════════════════════════════════ -->
+<div class="section-title">4 · Upgrade Types</div>
+
+<div class="type-grid">
+  <div class="type-card tech">
+    <h3>⚙ Technical Upgrade</h3>
+    <ul>
+      <li>Stay current &amp; future-state ready</li>
+      <li><strong>Maintenance Reasons</strong> – 7-year support window from 2023</li>
+      <li><strong>Technical Improvements</strong> – Performance &amp; Fiori app benefits</li>
+      <li>Minimal business process impact</li>
+      <li>Typically shorter project timeline</li>
+    </ul>
+  </div>
+  <div class="type-card func">
+    <h3>🚀 Functional Upgrade</h3>
+    <ul>
+      <li>Business &amp; UX improvements + new features</li>
+      <li><strong>New Technical &amp; Functional</strong> – Innovations in every release</li>
+      <li><strong>Process Landscape</strong> – Onboard more process areas onto S/4</li>
+      <li>Requires business change management</li>
+      <li>Longer project; higher business value</li>
+    </ul>
+  </div>
+</div>
+
+
+<!-- ════════════════════════════════════════════
+     5 · TECHNICAL REQUIREMENTS
+════════════════════════════════════════════ -->
+<div class="section-title">5 · Technical Requirements for S/4HANA 2025 FPS01</div>
+
+<!-- 5a OS -->
+<div style="margin-bottom:14px;">
+  <div class="req-card">
+    <div class="req-header">🖥 a) Required OS Version &amp; Patch Level</div>
+    <table>
+      <tr>
+        <td>Current OS</td>
+        <td>
+          SUSE Linux Enterprise Server 15 SP6<br>
+          Kernel: <code>6.4.0-150600.23.87-default</code>
+          <span class="tag ok">Supported</span>
+        </td>
+      </tr>
+      <tr>
+        <td>Minimum Required</td>
+        <td>
+          <strong>SLES 15 SP4</strong> or higher &nbsp;·&nbsp;
+          <strong>RHEL 8.6</strong> / 9.0 or higher<br>
+          <em>SLES 15 SP6 (current) exceeds minimum — no OS upgrade required.</em>
+        </td>
+      </tr>
+      <tr>
+        <td>Recommended Patch</td>
+        <td>
+          Apply latest SLES 15 SP6 kernel patches before upgrade.<br>
+          Minimum kernel: <code>5.14.21-150600.x</code> series or equivalent SP6 patch.
+        </td>
+      </tr>
+      <tr>
+        <td>Key OS Settings</td>
+        <td>
+          Transparent Huge Pages (THP): <code>never</code><br>
+          CPU Governor: <code>performance</code><br>
+          <code>saptune</code> solution <strong>S4HANA-2023+</strong> applied
+        </td>
+      </tr>
+      <tr>
+        <td>Relevant SAP Note</td>
+        <td>
+          <span class="tag note">Note 2235581</span> SAP HANA: Supported OS<br>
+          <span class="tag note">Note 3108316</span> SLES 15 SP4+ readiness<br>
+          <span class="tag note">Note 2684254</span> SAP HANA DB: Recommended OS settings for SLES 15
+        </td>
+      </tr>
+    </table>
+  </div>
+</div>
+
+<!-- 5b HANA -->
+<div style="margin-bottom:14px;">
+  <div class="req-card">
+    <div class="req-header">🗄 b) Required SAP HANA DB Revision</div>
+    <table>
+      <tr>
+        <td>Minimum HANA Version</td>
+        <td>
+          <strong>SAP HANA 2.0 SPS 07</strong> (revision 70) or higher<br>
+          <span class="tag critical">Mandatory prerequisite before SUM upgrade</span>
+        </td>
+      </tr>
+      <tr>
+        <td>Recommended Revision</td>
+        <td>
+          <strong>HANA 2.0 SPS 07 Rev 75+</strong> or <strong>SPS 08</strong> for latest fixes<br>
+          Check PAM (Product Availability Matrix) for exact certified revision.
+        </td>
+      </tr>
+      <tr>
+        <td>Upgrade Sequence</td>
+        <td>
+          1. Upgrade HANA DB to SPS07 Rev70+<br>
+          2. Apply S/4HANA 2025 FPS01 via SUM (Software Update Manager)<br>
+          3. Post-upgrade HANA housekeeping
+        </td>
+      </tr>
+      <tr>
+        <td>HANA Cockpit</td>
+        <td>HANA Cockpit 2.0 SP17+ recommended for administration during upgrade</td>
+      </tr>
+      <tr>
+        <td>Relevant SAP Notes</td>
+        <td>
+          <span class="tag note">Note 2021789</span> HANA 2.0 revision history<br>
+          <span class="tag note">Note 3007062</span> S/4HANA 2025 HANA prerequisites<br>
+          <span class="tag note">Note 1928533</span> Supported HANA versions by S/4HANA release
+        </td>
+      </tr>
+    </table>
+  </div>
+</div>
+
+<!-- 5c SAP Notes -->
+<div style="margin-bottom:14px;">
+  <div class="req-card">
+    <div class="req-header">📋 c) Required SAP Notes</div>
+    <table>
+      <tr><td colspan="2" style="padding:0;">
+        <table class="notes-table" style="border:none;border-radius:0;">
+          <thead>
+            <tr>
+              <th>SAP Note</th>
+              <th>Title / Purpose</th>
+              <th>Priority</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="note-num">3299630</td>
+              <td>Central upgrade note for SAP S/4HANA 2025</td>
+              <td><span class="tag critical">Critical</span></td>
+            </tr>
+            <tr>
+              <td class="note-num">2189859</td>
+              <td>Central note for S/4HANA upgrade prerequisites (SUM-based)</td>
+              <td><span class="tag critical">Critical</span></td>
+            </tr>
+            <tr>
+              <td class="note-num">3007062</td>
+              <td>S/4HANA 2025: HANA DB version prerequisites</td>
+              <td><span class="tag critical">Critical</span></td>
+            </tr>
+            <tr>
+              <td class="note-num">2021789</td>
+              <td>SAP HANA 2.0 Revision/FP overview</td>
+              <td><span class="tag note">Reference</span></td>
+            </tr>
+            <tr>
+              <td class="note-num">2235581</td>
+              <td>SAP HANA: Supported operating systems</td>
+              <td><span class="tag critical">Critical</span></td>
+            </tr>
+            <tr>
+              <td class="note-num">1928533</td>
+              <td>S/4HANA: Supported versions &amp; HANA combinations</td>
+              <td><span class="tag critical">Critical</span></td>
+            </tr>
+            <tr>
+              <td class="note-num">2758146</td>
+              <td>SUM – Software Update Manager usage for S/4HANA</td>
+              <td><span class="tag note">Important</span></td>
+            </tr>
+            <tr>
+              <td class="note-num">2380291</td>
+              <td>S/4HANA 2021 Upgrade and Update Guide (source release)</td>
+              <td><span class="tag note">Reference</span></td>
+            </tr>
+            <tr>
+              <td class="note-num">2954962</td>
+              <td>S/4HANA 2022/2023 pre-upgrade tasks (intermediate note)</td>
+              <td><span class="tag note">Reference</span></td>
+            </tr>
+            <tr>
+              <td class="note-num">1514966</td>
+              <td>Landscape sizing &amp; hardware sizing tools for HANA</td>
+              <td><span class="tag note">Important</span></td>
+            </tr>
+            <tr>
+              <td class="note-num">2573416</td>
+              <td>SUM: Downtime-optimised upgrade (DMO) for S/4HANA</td>
+              <td><span class="tag note">Important</span></td>
+            </tr>
+            <tr>
+              <td class="note-num">2641322</td>
+              <td>SAP Kernel 793 – recommended patches</td>
+              <td><span class="tag warn">Check</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </td></tr>
+    </table>
+  </div>
+</div>
+
+<!-- 5d Sizing -->
+<div style="margin-bottom:14px;">
+  <div class="req-card">
+    <div class="req-header">📐 d) Disk, Filesystem &amp; Memory Sizing Requirements During Upgrade</div>
+    <table>
+      <tr>
+        <td colspan="2" style="padding:12px 16px;background:#fef9e7;font-size:.8rem;color:#7d6608;">
+          ⚠ Sizing below is based on SAP standard guidelines for an upgrade from S/4HANA 2021 → 2025 FPS01 via SUM.
+          Confirm exact values using the <strong>SAP Quick Sizer</strong> and Readiness Check output for XH3 (100).
+        </td>
+      </tr>
+      <tr>
+        <td>Memory (RAM) – ABAP + HANA</td>
+        <td>
+          <strong>HANA in-memory:</strong> ≥ 1.5× current DB data volume during upgrade (shadow system load)<br>
+          <strong>ABAP AS:</strong> 32 GB RAM minimum; 64 GB recommended for upgrade processes<br>
+          Ensure <strong>OS swap</strong> = 2× RAM or 32 GB (whichever is less)
+        </td>
+      </tr>
+      <tr>
+        <td>HANA Data Volume (/hana/data)</td>
+        <td>
+          Free space ≥ <strong>50% of current data volume size</strong> (for shadow copies &amp; delta merges)<br>
+          Recommended: at least <strong>2 TB free</strong> before upgrade begins
+        </td>
+      </tr>
+      <tr>
+        <td>HANA Log Volume (/hana/log)</td>
+        <td>
+          Free space ≥ <strong>512 GB</strong> during upgrade (high log write activity during SUM phases)<br>
+          Log mode should remain <strong>normal</strong> (not overwrite) during upgrade
+        </td>
+      </tr>
+      <tr>
+        <td>HANA Shared (/hana/shared)</td>
+        <td>
+          ≥ <strong>1× RAM size</strong> free (for HANA trace files, backup catalogs, deployment artifacts)<br>
+          Typical minimum: <strong>256 GB free</strong>
+        </td>
+      </tr>
+      <tr>
+        <td>OS / Root Filesystem</td>
+        <td>
+          <strong>/usr/sap:</strong> ≥ 100 GB free (SUM tooling, export files)<br>
+          <strong>/tmp:</strong> ≥ 50 GB free<br>
+          <strong>/sapmnt:</strong> ≥ 200 GB free (transport directory, upgrade exports)
+        </td>
+      </tr>
+      <tr>
+        <td>SUM Working Directory</td>
+        <td>
+          Dedicated filesystem for SUM: ≥ <strong>300 GB free</strong><br>
+          Recommended path: <code>/usr/sap/SUM</code> on separate mount
+        </td>
+      </tr>
+      <tr>
+        <td>Backup Before Upgrade</td>
+        <td>
+          Full HANA data backup to external storage: plan for <strong>1× DB size</strong> in backup target<br>
+          Retain pre-upgrade backup until system is stable post-upgrade
+        </td>
+      </tr>
+      <tr>
+        <td>Network / I/O</td>
+        <td>
+          10 GbE minimum between HANA nodes<br>
+          Storage I/O: ≥ 1 GB/s throughput on <code>/hana/data</code> and <code>/hana/log</code> volumes
+        </td>
+      </tr>
+      <tr>
+        <td>Relevant SAP Notes</td>
+        <td>
+          <span class="tag note">Note 1514966</span> HANA hardware &amp; sizing<br>
+          <span class="tag note">Note 2399079</span> HANA 2.0 disk size requirements<br>
+          <span class="tag note">Note 2969531</span> S/4HANA 2021→202x upgrade sizing guide
+        </td>
+      </tr>
+    </table>
+  </div>
+</div>
+
+
+<!-- ════════════════════════════════════════════
+     6 · UPGRADE SEQUENCE TIMELINE
+════════════════════════════════════════════ -->
+<div class="section-title">6 · Recommended Upgrade Sequence</div>
+
+<div class="timeline">
+  <div class="tl-row">
+    <div class="tl-dot blue">1</div>
+    <div class="tl-text">
+      <h4>Pre-Upgrade Preparation</h4>
+      <p>Run SAP Readiness Check (Analysis 6068089) · Apply prerequisite SAP Notes · Backup HANA DB · Validate OS tuning (saptune) · Verify disk &amp; memory headroom</p>
+    </div>
+  </div>
+  <div class="tl-row">
+    <div class="tl-dot amber">2</div>
+    <div class="tl-text">
+      <h4>HANA DB Upgrade (if needed)</h4>
+      <p>Upgrade SAP HANA to SPS07 Rev70+ using HANA Database Lifecycle Manager (HDBLCM) · Validate HANA services post-upgrade</p>
+    </div>
+  </div>
+  <div class="tl-row">
+    <div class="tl-dot blue">3</div>
+    <div class="tl-text">
+      <h4>SAP Kernel &amp; Support Package Alignment</h4>
+      <p>Upgrade SAP Kernel to version compatible with S/4HANA 2025 · Apply latest SPAM/SAINT · Import support packages as recommended in Note 3299630</p>
+    </div>
+  </div>
+  <div class="tl-row">
+    <div class="tl-dot dark">4</div>
+    <div class="tl-text">
+      <h4>S/4HANA Upgrade via SUM</h4>
+      <p>Run Software Update Manager (SUM) with DMO option · Phases: Preparation → Shadow System → Downtime → Post-processing · Estimated downtime: 4–12 hrs depending on data volume</p>
+    </div>
+  </div>
+  <div class="tl-row">
+    <div class="tl-dot green">5</div>
+    <div class="tl-text">
+      <h4>Post-Upgrade Validation</h4>
+      <p>Business process smoke tests · Fiori launchpad validation · HANA statistics server check · Apply FPS01 delta patches if released after Go-Live</p>
+    </div>
+  </div>
+</div>
+
+
+<footer>
+  Prepared for Titan Cement Company S.A. (31157) · System XH3 (100) · Target: SAP S/4HANA 2025 FPS01 · Infosys Ltd · June 2026
+</footer>
+
+</body>
+</html>
