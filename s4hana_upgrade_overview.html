@@ -700,6 +700,168 @@
 </div>
 
 
+<!-- ════════════════════════════════════════════
+     7 · UPGRADE EXECUTION APPROACH
+════════════════════════════════════════════ -->
+<div class="section-title">7 · Upgrade Execution Approach</div>
+
+<p style="font-size:.82rem;color:var(--muted);margin-bottom:18px;">
+  End-to-end upgrade flow from System Validation through Application-Specific Post Steps, spanning the <strong>Preparation Phase</strong> and <strong>Realize Phase</strong>.
+</p>
+
+<!-- Phase banner -->
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:18px;">
+  <div style="background:#e8f0fe;border:2px solid var(--sap-blue);border-radius:10px;padding:12px 18px;text-align:center;">
+    <div style="font-size:.72rem;text-transform:uppercase;letter-spacing:1px;color:var(--sap-blue);font-weight:700;">Phase 1</div>
+    <div style="font-size:1.05rem;font-weight:800;color:var(--sap-dark);margin-top:2px;">Preparation Phase</div>
+    <div style="font-size:.78rem;color:var(--muted);margin-top:4px;">System Validation → Maintenance Planner → SI-Checks → Custom Code Analysis → Fiori Analysis</div>
+  </div>
+  <div style="background:#fdf3e7;border:2px solid var(--sap-accent);border-radius:10px;padding:12px 18px;text-align:center;">
+    <div style="font-size:.72rem;text-transform:uppercase;letter-spacing:1px;color:var(--amber);font-weight:700;">Phase 2</div>
+    <div style="font-size:1.05rem;font-weight:800;color:var(--sap-dark);margin-top:2px;">Realize Phase</div>
+    <div style="font-size:.78rem;color:var(--muted);margin-top:4px;">Software Update Manager → Application-Specific Post Steps</div>
+  </div>
+</div>
+
+<!-- Step cards -->
+<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px;margin-bottom:8px;">
+
+  <!-- Step 1 -->
+  <div style="background:var(--card);border:1px solid #9ca3af;border-top:4px solid #374151;border-radius:10px;padding:16px 18px;">
+    <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px;">
+      <div style="background:#374151;color:#fff;border-radius:50%;width:28px;height:28px;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:.8rem;flex-shrink:0;">1</div>
+      <div style="font-weight:700;font-size:.92rem;color:#1f2937;">System Validation</div>
+    </div>
+    <ul style="padding-left:16px;font-size:.8rem;color:var(--text);line-height:1.6;">
+      <li>Mandatory step to check add-ons, industry solutions &amp; active business functions</li>
+      <li>Creates the <strong>stack file</strong> for S/4HANA and BW/4HANA</li>
+      <li>Min. SAP HANA DB revision: <strong>2.0 SPS08</strong></li>
+      <li>Software Update Manager (SUM) 2.0 required</li>
+      <li>Minimum UI-level for SAP Fiori validated</li>
+      <li>Compatibility of Add-ons &amp; peripheral SAP systems checked</li>
+    </ul>
+    <div style="margin-top:10px;"><span class="tag note">Prep Phase</span><span class="tag warn">Mandatory</span></div>
+  </div>
+
+  <!-- Step 2 -->
+  <div style="background:var(--card);border:1px solid #9ca3af;border-top:4px solid #6b7280;border-radius:10px;padding:16px 18px;">
+    <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px;">
+      <div style="background:#6b7280;color:#fff;border-radius:50%;width:28px;height:28px;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:.8rem;flex-shrink:0;">2</div>
+      <div style="font-weight:700;font-size:.92rem;color:#1f2937;">Maintenance Planner</div>
+    </div>
+    <ul style="padding-left:16px;font-size:.8rem;color:var(--text);line-height:1.6;">
+      <li>Generates the upgrade stack XML / stack file</li>
+      <li>Determines required support packages &amp; add-on versions</li>
+      <li>Validates product dependencies for S/4HANA 2025 FPS01</li>
+      <li>Output feeds directly into SUM execution</li>
+    </ul>
+    <div style="margin-top:10px;"><span class="tag note">Prep Phase</span><span class="tag warn">Mandatory</span></div>
+  </div>
+
+  <!-- Step 3 -->
+  <div style="background:var(--card);border:1px solid #16a34a;border-top:4px solid var(--green);border-radius:10px;padding:16px 18px;">
+    <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px;">
+      <div style="background:var(--green);color:#fff;border-radius:50%;width:28px;height:28px;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:.8rem;flex-shrink:0;">3</div>
+      <div style="font-weight:700;font-size:.92rem;color:#1f2937;">SI-Checks (Simplification Items)</div>
+    </div>
+    <ul style="padding-left:16px;font-size:.8rem;color:var(--text);line-height:1.6;">
+      <li>Checks that the system can <strong>technically be upgraded</strong></li>
+      <li>Validates business processes can start running immediately after upgrade</li>
+      <li>Identifies mandatory configuration changes before Go-Live</li>
+      <li>Must be cleared to 0 errors before SUM proceeds</li>
+    </ul>
+    <div style="margin-top:10px;"><span class="tag note">Prep Phase</span><span class="tag critical">Blocker if errors</span></div>
+  </div>
+
+  <!-- Step 4 -->
+  <div style="background:var(--card);border:1px solid var(--sap-blue);border-top:4px solid var(--sap-blue);border-radius:10px;padding:16px 18px;">
+    <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px;">
+      <div style="background:var(--sap-blue);color:#fff;border-radius:50%;width:28px;height:28px;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:.8rem;flex-shrink:0;">4</div>
+      <div style="font-weight:700;font-size:.92rem;color:#1f2937;">Custom Code Analysis</div>
+    </div>
+    <ul style="padding-left:16px;font-size:.8rem;color:var(--text);line-height:1.6;">
+      <li>Custom code migration tool checks code against <strong>Simplification List</strong> items for S/4HANA 2025 FPS00</li>
+      <li>Run ATC with variant <code>S4HANA_READINESS_S/4HANA 2025 FPS00</code></li>
+      <li>Remove or remediate custom code that is no longer required</li>
+      <li>Outputs findings categorised by priority</li>
+    </ul>
+    <div style="margin-top:10px;"><span class="tag note">Prep Phase</span><span class="tag warn">ATC Required</span></div>
+  </div>
+
+  <!-- Step 5 -->
+  <div style="background:var(--card);border:1px solid #d97706;border-top:4px solid var(--amber);border-radius:10px;padding:16px 18px;">
+    <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px;">
+      <div style="background:var(--amber);color:#fff;border-radius:50%;width:28px;height:28px;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:.8rem;flex-shrink:0;">5</div>
+      <div style="font-weight:700;font-size:.92rem;color:#1f2937;">Fiori Analysis</div>
+    </div>
+    <ul style="padding-left:16px;font-size:.8rem;color:var(--text);line-height:1.6;">
+      <li>Validate impact of upgrade on <strong>existing Fiori apps</strong></li>
+      <li>Identify deprecated / changed Fiori tiles and catalogs</li>
+      <li>Map custom Fiori apps against S/4HANA 2025 Fiori reference apps</li>
+      <li>Covers both standard and custom Fiori apps</li>
+    </ul>
+    <div style="margin-top:10px;"><span class="tag note">Prep Phase</span><span class="tag warn">UX Impact</span></div>
+  </div>
+
+  <!-- Step 6 -->
+  <div style="background:var(--card);border:1px solid #b45309;border-top:4px solid #92400e;border-radius:10px;padding:16px 18px;">
+    <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px;">
+      <div style="background:#92400e;color:#fff;border-radius:50%;width:28px;height:28px;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:.8rem;flex-shrink:0;">6</div>
+      <div style="font-weight:700;font-size:.92rem;color:#1f2937;">Software Update Manager (SUM)</div>
+    </div>
+    <ul style="padding-left:16px;font-size:.8rem;color:var(--text);line-height:1.6;">
+      <li><strong>SPAU &amp; SPDD</strong> fixes for S/4HANA and BW/4HANA</li>
+      <li>Custom Code Remediation applied during SUM phases</li>
+      <li>Standard and Custom Fiori app remediation</li>
+      <li>Unit Testing of core process flows</li>
+      <li>Upgrade: <strong>S/4HANA 2021 → S/4HANA 2025 FPS01</strong></li>
+    </ul>
+    <div style="margin-top:10px;"><span class="tag ok">Realize Phase</span><span class="tag critical">Downtime Window</span></div>
+  </div>
+
+  <!-- Step 7 -->
+  <div style="background:var(--card);border:1px solid #d97706;border-top:4px solid var(--sap-accent);border-radius:10px;padding:16px 18px;grid-column: span 1;">
+    <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px;">
+      <div style="background:var(--sap-accent);color:#fff;border-radius:50%;width:28px;height:28px;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:.8rem;flex-shrink:0;">7</div>
+      <div style="font-weight:700;font-size:.92rem;color:#1f2937;">Application-Specific Post Steps</div>
+    </div>
+    <ul style="padding-left:16px;font-size:.8rem;color:var(--text);line-height:1.6;">
+      <li>Application-specific <strong>manual activities</strong> identified by pre-checks &amp; custom code analysis</li>
+      <li>Remediate remaining custom code findings</li>
+      <li>UX post-upgrade activities (Fiori catalogs, tiles, roles)</li>
+      <li>Security roles &amp; authorization fixes</li>
+      <li>Functional validation of the upgraded application</li>
+      <li>Test case execution (regression, integration, UAT)</li>
+    </ul>
+    <div style="margin-top:10px;"><span class="tag ok">Realize Phase</span><span class="tag note">Post Go-Live</span></div>
+  </div>
+
+</div>
+
+<!-- Flow arrow summary -->
+<div style="background:var(--card);border:1px solid var(--border);border-radius:10px;padding:16px 20px;margin-top:6px;overflow-x:auto;">
+  <div style="display:flex;align-items:center;gap:6px;flex-wrap:nowrap;min-width:700px;">
+    <div style="text-align:center;font-size:.72rem;font-weight:700;color:#fff;background:#374151;border-radius:6px;padding:6px 10px;white-space:nowrap;">System<br>Validation</div>
+    <div style="color:var(--muted);font-size:1.1rem;">▶</div>
+    <div style="text-align:center;font-size:.72rem;font-weight:700;color:#fff;background:#6b7280;border-radius:6px;padding:6px 10px;white-space:nowrap;">Maintenance<br>Planner</div>
+    <div style="color:var(--muted);font-size:1.1rem;">▶</div>
+    <div style="text-align:center;font-size:.72rem;font-weight:700;color:#fff;background:var(--green);border-radius:6px;padding:6px 10px;white-space:nowrap;">SI-Checks</div>
+    <div style="color:var(--muted);font-size:1.1rem;">▶</div>
+    <div style="text-align:center;font-size:.72rem;font-weight:700;color:#fff;background:var(--sap-blue);border-radius:6px;padding:6px 10px;white-space:nowrap;">Custom Code<br>Analysis</div>
+    <div style="color:var(--muted);font-size:1.1rem;">▶</div>
+    <div style="text-align:center;font-size:.72rem;font-weight:700;color:#fff;background:var(--amber);border-radius:6px;padding:6px 10px;white-space:nowrap;">Fiori<br>Analysis</div>
+    <div style="color:var(--muted);font-size:1.1rem;">▶</div>
+    <div style="text-align:center;font-size:.72rem;font-weight:700;color:#fff;background:#92400e;border-radius:6px;padding:6px 10px;white-space:nowrap;">Software Update<br>Manager</div>
+    <div style="color:var(--muted);font-size:1.1rem;">▶</div>
+    <div style="text-align:center;font-size:.72rem;font-weight:700;color:#fff;background:var(--sap-accent);border-radius:6px;padding:6px 10px;white-space:nowrap;">App-Specific<br>Post Steps</div>
+  </div>
+  <div style="display:flex;gap:6px;margin-top:8px;flex-wrap:nowrap;min-width:700px;">
+    <div style="flex:5;text-align:center;font-size:.68rem;color:var(--sap-blue);border-top:2px solid var(--sap-blue);padding-top:4px;font-weight:600;">◄─────── Preparation Phase ────────────────────────────────►</div>
+    <div style="flex:2;text-align:center;font-size:.68rem;color:var(--amber);border-top:2px solid var(--amber);padding-top:4px;font-weight:600;">◄── Realize Phase ──►</div>
+  </div>
+</div>
+
+
 <footer>
   Prepared for Titan Cement Company S.A. (31157) · System XH3 (100) · Target: SAP S/4HANA 2025 FPS01 · Infosys Ltd · June 2026
 </footer>
